@@ -1,0 +1,409 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% ── Theme & Colors ──────────────────────────────────────────────
+\usetheme{Madrid}
+\usecolortheme{whale}
+
+\definecolor{darkblue}{RGB}{0,51,102}
+\definecolor{accentblue}{RGB}{51,122,183}
+\definecolor{lightgray}{RGB}{245,245,245}
+\definecolor{alertred}{RGB}{192,57,43}
+\definecolor{successgreen}{RGB}{39,174,96}
+
+\setbeamercolor{palette primary}{bg=darkblue, fg=white}
+\setbeamercolor{palette secondary}{bg=accentblue, fg=white}
+\setbeamercolor{frametitle}{bg=darkblue, fg=white}
+\setbeamercolor{title}{bg=darkblue, fg=white}
+\setbeamercolor{block title}{bg=accentblue, fg=white}
+\setbeamercolor{block body}{bg=lightgray, fg=black}
+\setbeamercolor{block title alerted}{bg=alertred, fg=white}
+\setbeamercolor{block body alerted}{bg=lightgray, fg=black}
+\setbeamercolor{block title example}{bg=successgreen, fg=white}
+\setbeamercolor{block body example}{bg=lightgray, fg=black}
+\setbeamercolor{item}{fg=accentblue}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox{%
+    \begin{beamercolorbox}[wd=.33\paperwidth,ht=2.5ex,dp=1ex,center]{palette primary}%
+      \usebeamerfont{author in head/foot}\insertshortauthor
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.34\paperwidth,ht=2.5ex,dp=1ex,center]{palette secondary}%
+      \usebeamerfont{title in head/foot}\insertshorttitle
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.33\paperwidth,ht=2.5ex,dp=1ex,right]{palette primary}%
+      \insertframenumber{} / \inserttotalframenumber\hspace*{2ex}
+    \end{beamercolorbox}}%
+}
+
+% ── Packages ────────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+\usepackage{mathtools}
+
+% ── Meta ────────────────────────────────────────────────────────
+\title[PR Communication Tone]{Communication Tone, Pull Request Outcomes,\\and Contributor Return in Open Source
+\newline
+Part 2: Intermidiate Process}
+\author[D.S Bouras]{Dimitrios Stamatios Bouras}
+\institute{Quantitative Analysis of Open Source Software}
+\date{Spring 2026}
+
+% ════════════════════════════════════════════════════════════════
+\begin{document}
+
+% ── Title ───────────────────────────────────────────────────────
+\begin{frame}
+\titlepage
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────
+\begin{frame}{Where We Are in the Project}
+\begin{block}{From framing to implementation}
+The project is now past data collection and feature design.  
+We have built the full analysis pipeline and produced the first complete results.
+\end{block}
+
+\vspace{0.6em}
+\textbf{Current project focus}
+\begin{itemize}
+  \item keep the question \textbf{associational}, not causal
+  \item analyze both \textbf{merge outcome} and \textbf{author return}
+  \item compare communication signals with structural and history controls
+  \item let the final story be driven by the \textbf{implemented pipeline and actual results}
+\end{itemize}
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────
+\begin{frame}{Refined Research Questions}
+\begin{description}
+  \item[RQ1] Which communication signals are associated with \textbf{PR merge outcome}?
+  \item[RQ2] Which communication signals are associated with \textbf{author return} within 30 / 90 / 180 days?
+  \item[RQ3] Do \textbf{newcomers and experienced contributors} differ in return patterns and communication exposure?
+  \item[RQ4] Does \textbf{politeness} change the association between harsh language and contributor return?
+\end{description}
+
+\vspace{0.6em}
+\begin{alertblock}{Important reframing}
+We no longer frame the project as
+``does negativity make contributors leave?''
+but as:
+\emph{which discussion signals are associated with contribution outcomes?}
+\end{alertblock}
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────
+\begin{frame}{Pipeline Overview}
+\begin{center}
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners, fill=accentblue!12, minimum width=2.35cm, minimum height=0.9cm, align=center, font=\small},
+  arr/.style={-{Stealth[length=4pt]}, thick, darkblue}
+]
+\node[box] (a) {01\\collect PRs};
+\node[box, right=0.55cm of a] (b) {02\\collect comments};
+\node[box, right=0.55cm of b] (c) {03\\build structural\\dataset};
+\node[box, right=0.55cm of c] (d) {04\\score text};
+\node[box, right=0.55cm of d] (e) {05\\analyze};
+\draw[arr] (a) -- (b);
+\draw[arr] (b) -- (c);
+\draw[arr] (c) -- (d);
+\draw[arr] (d) -- (e);
+\end{tikzpicture}
+\end{center}
+
+\vspace{0.7em}
+\begin{itemize}
+  \item PR metadata collected over a \textbf{wide window}
+  \item comments collected only for \textbf{focal PRs}
+  \item structural outcomes built before NLP
+  \item NLP scores aggregated to the PR level
+  \item final regressions combine communication, structure, and history
+\end{itemize}
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────
+\begin{frame}{Collection Design}
+\begin{center}
+\begin{tikzpicture}[x=0.42cm,y=1cm]
+\fill[blue!8] (0,0) rectangle (26,0.9);
+\draw[blue!60, thick] (0,0) rectangle (26,0.9);
+
+\fill[green!25] (0,0) rectangle (6,0.9);
+\draw[green!50!black, thick] (0,0) rectangle (6,0.9);
+
+\fill[accentblue!28] (6,0) rectangle (20,0.9);
+\draw[accentblue, thick, dashed] (6,0) rectangle (20,0.9);
+
+\fill[alertred!18] (20,0) rectangle (26,0.9);
+\draw[alertred, thick] (20,0) rectangle (26,0.9);
+
+\node[green!40!black, above] at (3,0.9) {\small lookback for history};
+\node[accentblue, below] at (13,-0.02) {\tiny focal PRs};
+\node[alertred, above] at (23,0.9) {\small return follow-up};
+\node[blue!70, above] at (13,1.25) {\small Collection window: Jul 2023 -- Sep 2025};
+
+\draw[thick] (0,0) -- (26,0);
+\foreach \x/\lbl in {
+  0/{Jul 2023},
+  6/{Jan 2024},
+  20/{Mar 2025},
+  26/{Sep 2025}
+}{
+  \draw (\x,0) -- (\x,-0.08);
+  \node[below] at (\x,-0.08) {\tiny \lbl};
+}
+\draw[densely dashed, gray] (6,0) -- (6,1.05);
+\draw[densely dashed, gray] (20,0) -- (20,1.05);
+\end{tikzpicture}
+\end{center}
+
+\vspace{0.5em}
+\begin{itemize}
+  \item \textbf{Wide window} is needed for prior history and future return
+  \item \textbf{Focal window} defines the PRs actually analyzed
+  \item a pre-focal lookback reduces false newcomer assignments
+  \item post-focal months guarantee complete 180-day return labels
+\end{itemize}
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────
+\begin{frame}{Data Collected So Far}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{Raw data}
+\begin{itemize}
+  \item \texttt{pull\_requests.csv}
+  \item \texttt{pr\_comments.csv}
+  \item resumable comment collection
+\end{itemize}
+\end{block}
+
+\begin{block}{Processed data}
+\begin{itemize}
+  \item structural PR dataset
+  \item comment-level NLP scores
+  \item PR-level NLP features
+\end{itemize}
+\end{block}
+\end{column}
+
+\begin{column}{0.48\textwidth}
+\begin{exampleblock}{Current scale}
+\begin{itemize}
+  \item \textbf{12,098} analyzed PRs
+  \item \textbf{3} repositories
+  \item \textbf{2,210} PR authors
+  \item \textbf{100k+} scored comments
+\end{itemize}
+\end{exampleblock}
+
+\begin{alertblock}{Why this is enough}
+The dataset is already large enough for meaningful descriptive analysis and regression.
+\end{alertblock}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────
+\begin{frame}{Structural Dataset Design}
+\begin{block}{One row = one focal PR}
+Each PR is annotated with:
+\end{block}
+
+\vspace{0.3em}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{Outcomes}
+\begin{itemize}
+  \item merged / not merged
+  \item returned within 30 / 90 / 180 days
+\end{itemize}
+
+\textbf{Structure}
+\begin{itemize}
+  \item received comments
+  \item number of participants
+  \item first response delay
+\end{itemize}
+\end{column}
+
+\begin{column}{0.48\textwidth}
+\textbf{Contributor history}
+\begin{itemize}
+  \item prior PR count
+  \item newcomer indicator
+\end{itemize}
+
+\textbf{Communication}
+\begin{itemize}
+  \item mean toxicity
+  \item max toxicity
+  \item sentiment
+  \item anger
+  \item politeness
+\end{itemize}
+\end{column}
+\end{columns}
+
+\vspace{0.5em}
+\begin{exampleblock}{Key operational choice}
+Return means \textbf{opening another PR in the same repository}, not general activity.
+\end{exampleblock}
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────
+\begin{frame}{Comment Scoring Pipeline}
+\begin{block}{Preprocessing}
+Remove empty text, code blocks, inline code, URLs, and mentions; keep natural-language discussion content.
+\end{block}
+
+\vspace{0.5em}
+\begin{center}
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners, fill=accentblue!12, minimum width=2.2cm, minimum height=0.85cm, align=center, font=\small},
+  arr/.style={-{Stealth[length=4pt]}, thick, darkblue}
+]
+\node[box] (a) {clean text};
+\node[box, right=0.55cm of a] (b) {deduplicate};
+\node[box, right=0.55cm of b] (c) {score with\\3 models};
+\node[box, right=0.55cm of c] (d) {merge back};
+\node[box, right=0.55cm of d] (e) {aggregate\\per PR};
+\draw[arr] (a) -- (b);
+\draw[arr] (b) -- (c);
+\draw[arr] (c) -- (d);
+\draw[arr] (d) -- (e);
+\end{tikzpicture}
+\end{center}
+
+\vspace{0.5em}
+\textbf{Signals}
+\begin{itemize}
+  \item toxicity
+  \item sentiment
+  \item anger
+  \item politeness
+\end{itemize}
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────
+\begin{frame}{Why the Toxicity Definition Changed}
+\begin{alertblock}{Problem}
+Average toxicity is extremely small in most PRs because overtly toxic comments are rare.
+\end{alertblock}
+
+\vspace{0.5em}
+\begin{itemize}
+  \item using only \textbf{mean toxicity} can wash out rare but important hostile comments
+  \item the revised analysis emphasizes:
+    \begin{itemize}
+      \item \textbf{max toxicity} per PR
+      \item binary indicators such as:
+        \begin{itemize}
+          \item any toxic comment with score $\geq 0.05$
+          \item any toxic comment with score $\geq 0.10$
+        \end{itemize}
+    \end{itemize}
+  \item this better matches the intuition of \emph{worst-case exposure}
+\end{itemize}
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────
+\begin{frame}{Intermediate Descriptive Results}
+\begin{columns}[T]
+\begin{column}{0.54\textwidth}
+\begin{itemize}
+  \item merge rate is relatively high across all repositories
+  \item contributor return is also high, especially at 90 / 180 days
+  \item toxicity is \textbf{sparse}
+  \item sentiment is mildly negative on average
+  \item anger and politeness show wider variation than mean toxicity
+\end{itemize}
+
+\vspace{0.4em}
+\begin{exampleblock}{Early interpretation}
+The difficult part may not be detecting extreme abuse.  
+It may be separating \textbf{technical criticism}, \textbf{engaged discussion}, and \textbf{genuinely harmful tone}.
+\end{exampleblock}
+\end{column}
+
+\begin{column}{0.42\textwidth}
+\centering
+\includegraphics[width=\linewidth]{02_sentiment_distribution.png}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────
+\begin{frame}{What the Midway Results Suggest}
+\begin{block}{Signals are not behaving identically}
+Early regressions suggest that:
+\begin{itemize}
+  \item contributor history is a very strong predictor of return
+  \item discussion structure also matters
+  \item toxicity is rare and sensitive to operationalization
+  \item sentiment, anger, and politeness may carry more usable signal than average toxicity alone
+\end{itemize}
+\end{block}
+
+\vspace{0.6em}
+\begin{alertblock}{Implication}
+The project should not be presented as a simple ``toxicity study''.  
+It is better framed as a broader study of \textbf{communication signals in PR discussion}.
+\end{alertblock}
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────
+\begin{frame}{Main Methodological Adjustments}
+\begin{enumerate}
+  \item Reframed the research question from \textbf{causal negativity} to \textbf{associational communication signals}
+  \item Added a \textbf{lookback period} for more defensible newcomer detection
+  \item Switched emphasis from \textbf{mean toxicity} to \textbf{max toxicity}
+  \item Added \textbf{binary toxicity robustness checks}
+  \item Added stronger controls:
+    \begin{itemize}
+      \item contributor history
+      \item discussion size
+      \item first response delay
+      \item repository effects
+    \end{itemize}
+\end{enumerate}
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────
+\begin{frame}{What Remains for the Final Stage}
+\begin{itemize}
+  \item finalize the interpretation of the regression results
+  \item keep only figures that communicate something clearly
+  \item refine the final framing around what the data truly supports
+  \item present robustness checks honestly
+  \item discuss limitations:
+    \begin{itemize}
+      \item PR-only return
+      \item sparse toxicity
+      \item NLP model mismatch with technical language
+      \item observational design
+    \end{itemize}
+\end{itemize}
+
+\vspace{0.8em}
+\centering
+\Large\textbf{Questions?}
+\end{frame}
+
+\end{document}
+
+so in midddle प्रस्तentaion we may need 
+-სay hey these are the challenges we actually met and adapted to
+and maybe start showing some ابتدائي results but more like high level simple and cautious 
+not exactly the final full analysis
+but at the same time it should somehow align with the final too no? and be good and look good so we can also present it as part of the project progress later maybe
+
+give me the full latex only for the second slides
+keep it concise and good looking and in the same style as the first one
+and mention high level maybe that we indeed saw  that maybe average toxicity is too weak and we need better operationalization or something like that
+also highlight that even defining newcomer well needs care
+ maybe mention that we added a 6 month lookback and why. be smart

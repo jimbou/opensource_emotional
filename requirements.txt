@@ -1,0 +1,27 @@
+
+# Python dependencies for the emotional communication pipeline.
+# Install with:  pip install -r requirements.txt
+
+# ── Data collection ──────────────────────────────────────────────────────────
+requests>=2.31.0
+python-dotenv>=1.0.0
+tqdm>=4.66.0
+
+# ── Data processing ──────────────────────────────────────────────────────────
+pandas>=2.0.0
+numpy>=1.24.0
+
+# ── NLP / machine learning ───────────────────────────────────────────────────
+torch>=2.0.0              # CPU build is fine; GPU build if available.
+transformers>=4.36.0
+sentencepiece>=0.1.99     # Required by some tokenizers.
+protobuf>=3.20.0          # Required by some tokenizers.
+
+# ── Statistical analysis ─────────────────────────────────────────────────────
+statsmodels>=0.14.0
+scipy>=1.11.0
+scikit-learn>=1.3.0
+
+# ── Visualization ────────────────────────────────────────────────────────────
+matplotlib>=3.7.0
+seaborn>=0.12.0

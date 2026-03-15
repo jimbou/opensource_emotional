@@ -1,0 +1,413 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% ── Theme & Colors ──────────────────────────────────────────────
+\usetheme{Madrid}
+\usecolortheme{whale}
+
+\definecolor{darkblue}{RGB}{0,51,102}
+\definecolor{accentblue}{RGB}{51,122,183}
+\definecolor{lightgray}{RGB}{245,245,245}
+\definecolor{alertred}{RGB}{192,57,43}
+\definecolor{successgreen}{RGB}{39,174,96}
+
+\setbeamercolor{palette primary}{bg=darkblue, fg=white}
+\setbeamercolor{palette secondary}{bg=accentblue, fg=white}
+\setbeamercolor{frametitle}{bg=darkblue, fg=white}
+\setbeamercolor{title}{bg=darkblue, fg=white}
+\setbeamercolor{block title}{bg=accentblue, fg=white}
+\setbeamercolor{block body}{bg=lightgray, fg=black}
+\setbeamercolor{block title alerted}{bg=alertred, fg=white}
+\setbeamercolor{block body alerted}{bg=lightgray, fg=black}
+\setbeamercolor{block title example}{bg=successgreen, fg=white}
+\setbeamercolor{block body example}{bg=lightgray, fg=black}
+\setbeamercolor{item}{fg=accentblue}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox{%
+    \begin{beamercolorbox}[wd=.33\paperwidth,ht=2.5ex,dp=1ex,center]{palette primary}%
+      \usebeamerfont{author in head/foot}\insertshortauthor
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.34\paperwidth,ht=2.5ex,dp=1ex,center]{palette secondary}%
+      \usebeamerfont{title in head/foot}\insertshorttitle
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.33\paperwidth,ht=2.5ex,dp=1ex,right]{palette primary}%
+      \insertframenumber{} / \inserttotalframenumber\hspace*{2ex}
+    \end{beamercolorbox}}%
+}
+
+% ── Packages ────────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+\usepackage{mathtools}
+
+% ── Meta ────────────────────────────────────────────────────────
+\title[PR Communication Tone]{Communication Tone, Pull Request Outcomes,\\and Contributor Return in Open Source
+\newline
+Part 3: Results and discussion}
+\author[D.S Bouras]{Dimitrios Stamatios Bouras}
+\institute{Quantitative Analysis of Open Source Software}
+\date{Spring 2026}
+
+% ════════════════════════════════════════════════════════════════
+\begin{document}
+
+% ── Title ───────────────────────────────────────────────────────
+\begin{frame}
+\titlepage
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────
+\begin{frame}{Project Recap}
+\begin{block}{Goal}
+Study whether communication signals in pull request discussion are associated with:
+\begin{itemize}
+  \item \textbf{PR merge outcome}
+  \item \textbf{author return} within 30 / 90 / 180 days
+\end{itemize}
+\end{block}
+
+\vspace{0.5em}
+\textbf{Final framing}
+\begin{itemize}
+  \item observational, not causal
+  \item one row = one focal PR
+  \item communication signals + structural controls + contributor history
+  \item emphasis on \textbf{max toxicity}, not average toxicity alone
+\end{itemize}
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────
+\begin{frame}{Research Questions}
+\begin{description}
+  \item[RQ1] Which communication signals are associated with \textbf{PR merge outcome}?
+  \item[RQ2] Which communication signals are associated with \textbf{author return} within 30 / 90 / 180 days?
+  \item[RQ3] Do \textbf{newcomers and experienced contributors} differ in return patterns and communication exposure?
+  \item[RQ4] Does \textbf{politeness} change the association between harsh language and contributor return?
+\end{description}
+
+\vspace{0.6em}
+\begin{alertblock}{Important}
+The project evolved from a narrow ``toxicity'' framing to a broader study of
+\textbf{communication signals in PR discussion}.
+\end{alertblock}
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────
+\begin{frame}{Final Dataset}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\begin{block}{Scale}
+\begin{itemize}
+  \item \textbf{12,098} focal PRs
+  \item \textbf{2,210} PR authors
+  \item \textbf{3} repositories
+  \item \textbf{100k+} scored comments
+\end{itemize}
+\end{block}
+
+\begin{exampleblock}{Outcomes}
+\begin{itemize}
+  \item merged / not merged
+  \item returned within 30 / 90 / 180 days
+\end{itemize}
+\end{exampleblock}
+\end{column}
+
+\begin{column}{0.46\textwidth}
+\begin{block}{Key rates}
+\begin{itemize}
+  \item merge: \textbf{75.7\%}
+  \item return 30d: \textbf{76.8\%}
+  \item return 90d: \textbf{81.3\%}
+  \item return 180d: \textbf{83.5\%}
+\end{itemize}
+\end{block}
+
+\begin{alertblock}{Main descriptive fact}
+Overt toxicity is \textbf{rare}: only \textbf{1.0\%} of PRs contain a comment with toxicity $\geq 0.05$.
+\end{alertblock}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────
+\begin{frame}{Repository Breakdown}
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Repository} & \textbf{$N$} & \textbf{Merge \%} & \textbf{Toxic$_{0.05}$ \%} & \textbf{Toxic$_{0.10}$ \%} & \textbf{Newcomer \%} \\
+\midrule
+kubernetes/kubernetes & 4{,}713 & 70.7 & 2.0 & 0.8 & 17.1 \\
+vercel/next.js & 6{,}248 & 79.7 & 0.3 & 0.1 & 15.4 \\
+scikit-learn/scikit-learn & 1{,}137 & 74.1 & 0.6 & 0.4 & 27.2 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.6em}
+\begin{itemize}
+  \item Kubernetes shows the largest share of toxic-flagged PRs
+  \item scikit-learn has the highest newcomer proportion
+  \item repository differences justify including \textbf{repo fixed effects}
+\end{itemize}
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────
+\begin{frame}{Distributions: What the Data Looks Like}
+\begin{center}
+\includegraphics[width=0.43\textwidth]{01_toxicity_by_repo.png}
+\hspace{0.02\textwidth}
+\includegraphics[width=0.43\textwidth]{02_sentiment_distribution.png}
+\end{center}
+
+\vspace{0.4em}
+\begin{itemize}
+  \item \textbf{Max toxicity} is extremely right-skewed: most PRs are near zero
+  \item \textbf{Sentiment} is slightly negative on average, but much less sparse
+  \item This is why average toxicity proved too weak as the main operationalization
+\end{itemize}
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────
+\begin{frame}{Model Setup}
+\begin{block}{Main specification}
+Logistic regression with:
+\begin{itemize}
+  \item communication signals: max toxicity, sentiment, anger, politeness
+  \item structural controls: comments, participants, response delay
+  \item contributor history: prior PR count, newcomer indicator
+  \item \textbf{repository fixed effects}
+  \item HC3 robust standard errors
+\end{itemize}
+\end{block}
+
+\vspace{0.5em}
+\begin{exampleblock}{Checks}
+\begin{itemize}
+  \item VIF values between \textbf{1.01} and \textbf{1.25}
+  \item no meaningful multicollinearity among communication variables
+\end{itemize}
+\end{exampleblock}
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────
+\begin{frame}{RQ1: Merge Outcome}
+\begin{center}
+\includegraphics[width=0.78\textwidth]{06a_coef_merge.png}
+\end{center}
+
+\vspace{-0.2em}
+\small
+Main merge model: $N = 12{,}098$, McFadden pseudo-$R^2 = 0.118$
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────
+\begin{frame}{RQ1: What Predicts Merge?}
+\begin{block}{Strongest findings}
+\begin{itemize}
+  \item \textbf{Positive sentiment} is strongly associated with merge
+  \item \textbf{Anger} is also positive in the model
+  \item \textbf{Politeness} is negatively associated with merge
+\end{itemize}
+\end{block}
+
+\vspace{0.5em}
+\textbf{Interpretation}
+\begin{itemize}
+  \item sentiment likely captures constructive / approving discussion
+  \item anger probably reflects \textbf{active technical engagement}, not literal hostility
+  \item polite hedging may be more common in soft rejections
+\end{itemize}
+
+\vspace{0.5em}
+\begin{alertblock}{Toxicity}
+Max toxicity is statistically significant but small; by itself it is not the main story.
+\end{alertblock}
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────
+\begin{frame}{RQ2: Return Within 90 Days}
+\begin{center}
+\includegraphics[width=0.78\textwidth]{06b_coef_retention90.png}
+\end{center}
+
+\vspace{-0.2em}
+\small
+Main 90-day return model: $N = 12{,}098$, McFadden pseudo-$R^2 = 0.498$
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────
+\begin{frame}{RQ2: What Predicts Return?}
+\begin{block}{Dominant result}
+\textbf{Prior experience} is by far the strongest predictor of return.
+\end{block}
+
+\vspace{0.5em}
+\begin{itemize}
+  \item prior PR count is strongly positive across 30 / 90 / 180 days
+  \item max toxicity is \textbf{not significant} in the continuous models
+  \item sentiment is \textbf{not significant}
+  \item politeness is \textbf{not significant}
+  \item anger remains positive, likely reflecting engaged discussion
+\end{itemize}
+
+\vspace{0.5em}
+\begin{alertblock}{Main takeaway}
+Return is driven much more by \textbf{who the contributor already is} than by the average tone of one PR discussion.
+\end{alertblock}
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────
+\begin{frame}{RQ3: Newcomers vs. Experienced Contributors}
+\begin{center}
+\includegraphics[width=0.86\textwidth]{05_newcomer_vs_experienced.png}
+\end{center}
+
+\vspace{0.3em}
+\begin{itemize}
+  \item experienced contributors return far more often than newcomers
+  \item toxicity exposure looks broadly similar across the two groups
+  \item the newcomer $\times$ toxicity interaction is \textbf{not significant}
+\end{itemize}
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────
+\begin{frame}{RQ4: Politeness Moderation}
+\begin{block}{Result}
+The interaction
+\[
+\texttt{max\_toxicity\_x100} \times \texttt{mean\_politeness}
+\]
+is \textbf{significant} in the 90-day return model ($p = 0.003$).
+\end{block}
+
+\vspace{0.6em}
+\textbf{Interpretation}
+\begin{itemize}
+  \item occasional harsh language may not operate the same way when discussion is otherwise polite
+  \item politeness may \textbf{buffer} the signal of isolated harsh comments
+  \item this is the clearest interaction effect in the project
+\end{itemize}
+
+\vspace{0.5em}
+\begin{alertblock}{Caution}
+The effect is real in the model, but toxicity remains sparse, so interpretation should remain modest.
+\end{alertblock}
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────
+\begin{frame}{Robustness: Binary Toxicity Measures}
+\begin{center}
+\begin{tabular}{llrr}
+\toprule
+\textbf{Outcome} & \textbf{Toxicity variable} & \textbf{Coef.} & \textbf{$p$} \\
+\midrule
+Merge & any toxic $\geq 0.05$ & 0.53 & 0.063 \\
+Merge & any toxic $\geq 0.10$ & 0.85 & 0.047 \\
+Return 90d & any toxic $\geq 0.05$ & 1.38 & $<$0.001 \\
+Return 90d & any toxic $\geq 0.10$ & 0.77 & 0.148 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.6em}
+\begin{itemize}
+  \item results vary with toxicity threshold
+  \item this confirms that toxicity is \textbf{sparse and operationalization-sensitive}
+  \item the data does \textbf{not} support a simple ``toxicity reduces return'' story
+\end{itemize}
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────
+\begin{frame}{What Did Not Work}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{alertblock}{Author fixed effects}
+Attempted author FE models failed with a singular matrix.
+\end{alertblock}
+
+\begin{itemize}
+  \item limited within-author variation
+  \item many sparse dummies
+  \item standard logit becomes unstable
+\end{itemize}
+\end{column}
+
+\begin{column}{0.48\textwidth}
+\begin{alertblock}{Temporal leaver analysis}
+There were not enough multi-PR leavers for a reliable temporal sentiment analysis.
+\end{alertblock}
+
+\begin{itemize}
+  \item return rates are high
+  \item few clear ``departure'' sequences exist in the focal data
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────
+\begin{frame}{Overall Findings}
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Question} & \textbf{Status} & \textbf{Main conclusion} \\
+\midrule
+RQ1: signals and merge & supported & sentiment is the clearest predictor \\
+RQ2: signals and return & mostly weak & prior experience dominates \\
+RQ3: newcomer sensitivity & not supported & no toxicity interaction found \\
+RQ4: politeness moderation & supported & significant moderation effect \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.6em}
+\begin{exampleblock}{Central conclusion}
+In these well-moderated repositories, communication signals matter more for
+\textbf{merge outcome} than for \textbf{whether contributors come back}.
+\end{exampleblock}
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────
+\begin{frame}{Limitations}
+\begin{itemize}
+  \item observational design: associations only
+  \item return means \textbf{opening another PR}, not all future activity
+  \item newcomer is measured within the observed window, not all-time history
+  \item toxicity is very rare, limiting power
+  \item pre-trained NLP models may misread technical criticism
+  \item only three large English-language repositories
+\end{itemize}
+
+\vspace{0.7em}
+\begin{alertblock}{Important}
+The project is strongest as a careful empirical study of \textbf{how communication signals behave in PR discussion}, not as a definitive test of toxicity harm.
+\end{alertblock}
+\end{frame}
+
+% ────────────────────────────────────────────────────────────────
+\begin{frame}{Conclusion}
+\begin{block}{Final message}
+The data does \textbf{not} support a simple ``negative tone drives people away'' narrative.
+\end{block}
+
+\vspace{0.5em}
+What we do find is:
+\begin{itemize}
+  \item merge outcome is associated with several communication signals, especially sentiment
+  \item contributor return is dominated by experience and contribution history
+  \item politeness changes how isolated harsh language relates to return
+  \item overt toxicity is too rare here to be a stable standalone explanation
+\end{itemize}
+
+\vspace{1em}
+\centering
+\Large\textbf{Questions?}
+\end{frame}
+
+\end{document}
